@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Set content to the deployed FastAPI origin before production deployment. -->
+    <meta name="smognet-api-base" content="" />
+    <title>SmogNet Dashboard</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  </head>
+  <body>
+    <div class="scene-glow"></div>
+    <div class="grid-overlay"></div>
+
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">🌍</div>
+          <div>
+            <h1>SmogNet</h1>
+            <p>Air Intelligence</p>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-link active" data-view="overview">Overview</button>
+          <button class="nav-link" data-view="cities">Cities</button>
+          <button class="nav-link" data-view="alerts">Alerts</button>
+          <button class="nav-link" data-view="forecast">Forecast</button>
+          <button class="nav-link" data-view="analytics">Analytics</button>
+          <button class="nav-link" data-view="ai">AI Insights</button>
+          <button class="nav-link" data-view="data">Data</button>
+          <button class="nav-link" data-view="map">Map</button>
+          <button class="nav-link" data-view="admin">Admin</button>
+        </nav>
+
+        <div class="mini-panel">
+          <p class="mini-label">Network health</p>
+          <div class="signal">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <strong>99.8% uptime</strong>
+        </div>
+        <div class="mini-panel auth-panel">
+          <p class="mini-label">Account</p>
+          <div id="auth-status">Checking session…</div>
+          <button class="action-button" id="auth-open">Login / Register</button>
+          <button class="action-button" id="auth-logout" hidden>Logout</button>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <section id="overview-section" class="page-section active">
+          <header class="topbar">
+            <div>
+              <p class="eyebrow">Environmental monitoring</p>
+              <h2>National Urban Air Quality</h2>
+            </div>
+            <div class="status-wrap">
+              <div class="status-dot"></div>
+              <div class="status-chip" id="system-status">Loading...</div>
+            </div>
+          </header>
+
+          <section class="hero-panel">
+            <div class="hero-copy">
+              <span class="live-badge">LIVE</span>
+              <h3>Air quality intelligence at a glance</h3>
+              <p>Combining multi-city monitoring, source attribution, and risk forecasting into one realtime decision layer.</p>
+            </div>
+
+            <div class="hero-visual">
+              <div class="orb orb-large"></div>
+              <div class="orb orb-small"></div>
+              <div class="pulse-ring"></div>
+              <div class="metric-bubble">
+                <span>Current AQI</span>
+                <strong id="hero-aqi">--</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="card-grid" id="summary-cards"></section>
+
+          <section class="content-grid">
+            <div class="panel panel-3d">
+              <div class="panel-header">
+                <h3>City Status</h3>
+                <span class="panel-tag">24h monitor</span>
+              </div>
+              <div id="city-list" class="city-list"></div>
+            </div>
+
+            <div class="panel panel-3d">
+              <div class="panel-header">
+                <h3>Live Alerts</h3>
+                <span class="panel-tag alert-tag">Action required</span>
+              </div>
+              <div id="alert-list" class="alert-list"></div>
+            </div>
+          </section>
+        </section>
+
+        <section id="cities-section" class="page-section">
+          <header class="section-header">
+            <div>
+              <p class="eyebrow">Urban intelligence</p>
+              <h2>City explorer</h2>
+            </div>
+          </header>
+          <div id="cities-panel" class="cards-grid"></div>
+        </section>
+
+        <section id="alerts-section" class="page-section">
+          <header class="section-header">
+            <div>
+              <p class="eyebrow">Public health</p>
+              <h2>Alert center</h2>
+            </div>
+          </header>
+          <div id="alerts-panel" class="alerts-grid"></div>
+        </section>
+
+        <section id="forecast-section" class="page-section">
+          <header class="section-header">
+            <div>
+              <p class="eyebrow">Prediction model</p>
+              <h2>Forecast panel</h2>
+            </div>
+          </header>
+          <div id="forecast-panel" class="forecast-grid"></div>
+        </section>
+
+        <section id="analytics-section" class="page-section">
+          <header class="section-header"><div><p class="eyebrow">Historical intelligence</p><h2>Pollution analytics</h2></div></header>
+          <div class="toolbar"><label>City <select id="analytics-city"></select></label><label>Range <select id="analytics-hours"><option value="24">24 hours</option><option value="168" selected>7 days</option><option value="720">30 days</option></select></label><button class="action-button" id="analytics-refresh">Refresh</button></div>
+          <div id="analytics-status" class="status-banner"></div>
+          <div class="content-grid"><div class="panel"><h3>PM2.5 trend</h3><div id="pm25-chart" class="chart-bars"></div></div><div class="panel"><h3>Pollutant comparison</h3><div id="pollutant-chart" class="chart-bars"></div></div></div>
+        </section>
+
+        <section id="ai-section" class="page-section">
+          <header class="section-header"><div><p class="eyebrow">Explainable intelligence</p><h2>AI insights</h2></div><button class="action-button" id="run-analysis">Run analysis</button></header>
+          <div id="ai-status" class="status-banner"></div>
+          <div id="agent-status" class="cards-grid"></div>
+          <div id="anomaly-panel" class="panel"></div>
+        </section>
+
+        <section id="data-section" class="page-section">
+          <header class="section-header"><div><p class="eyebrow">Source control</p><h2>Data management</h2></div><button class="action-button" id="ingest-data">Ingest synthetic data</button></header>
+          <div class="content-grid"><div class="panel"><h3>Data sources</h3><div id="data-sources"></div></div><div class="panel"><h3>CSV upload</h3><p>Required columns: city, timestamp, pm25 or PM2.5.</p><input id="csv-file" type="file" accept=".csv,text/csv" /><button class="action-button" id="upload-csv">Upload CSV</button><div id="upload-result" class="status-banner"></div></div></div>
+        </section>
+
+        <section id="map-section" class="page-section">
+          <header class="section-header"><div><p class="eyebrow">Geographic monitoring</p><h2>City map</h2></div></header>
+          <div id="map-status" class="status-banner"></div>
+          <div id="pollution-map"></div>
+        </section>
+
+        <section id="admin-section" class="page-section">
+          <header class="section-header"><div><p class="eyebrow">Restricted operations</p><h2>Administration</h2></div></header>
+          <div id="admin-status" class="status-banner"></div>
+          <div id="admin-stats" class="card-grid"></div>
+        </section>
+      </main>
+    </div>
+
+        <dialog id="auth-dialog" class="auth-dialog">
+          <form id="auth-form" method="dialog">
+            <h2 id="auth-title">Sign in</h2>
+            <label>Email <input id="auth-email" type="email" autocomplete="email" required /></label>
+            <label>Password <input id="auth-password" type="password" minlength="10" autocomplete="current-password" required /></label>
+            <div class="toolbar">
+              <button class="action-button" type="button" id="auth-login">Login</button>
+              <button class="action-button" type="button" id="auth-register">Register</button>
+              <button class="action-button" type="button" id="auth-close">Close</button>
+            </div>
+            <div id="auth-message" class="status-banner"></div>
+          </form>
+        </dialog>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/assets/app.js"></script>
+  </body>
+</html>
